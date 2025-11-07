@@ -177,37 +177,18 @@ IMPORTANT RULES:
             logger.error(f"AI error: {e}", exc_info=True)
             st.error(f"❌ AI Error: {e}")
             st.stop()
-    
+
     # Generate voice
     with st.spinner("🔊 Generating speech..."):
         try:
             logger.info("Generating speech with Polly...")
             
             speech_text = full_response
-            speech_text = re.sub(r'\$\$.+?\$\
-    
-    st.session_state.conversation.append({
-        "role": "assistant",
-        "content": full_response,
-        "audio": audio_stream
-    })
-
-if st.button("🔄 Clear Conversation"):
-    st.session_state.conversation = []
-    st.rerun()
-, ' equation ', speech_text, flags=re.DOTALL)
-            speech_text = re.sub(r'\$.+?\
-    
-    st.session_state.conversation.append({
-        "role": "assistant",
-        "content": full_response,
-        "audio": audio_stream
-    })
-
-if st.button("🔄 Clear Conversation"):
-    st.session_state.conversation = []
-    st.rerun()
-, ' ', speech_text)
+            # Remove LaTeX display math ($$...$$)
+            speech_text = re.sub(r'\$\$.+?\$\$', ' equation ', speech_text, flags=re.DOTALL)
+            # Remove LaTeX inline math ($...$)
+            speech_text = re.sub(r'\$.+?\$', ' ', speech_text)
+            # Clean up LaTeX artifacts
             speech_text = speech_text.replace('\\', '').replace('{', '').replace('}', '')
             
             polly_response = polly.synthesize_speech(
@@ -220,7 +201,6 @@ if st.button("🔄 Clear Conversation"):
             audio_stream = polly_response['AudioStream'].read()
             
             # Auto-play audio using HTML5 audio with autoplay
-            import base64
             audio_base64 = base64.b64encode(audio_stream).decode()
             audio_html = f"""
                 <audio autoplay>
